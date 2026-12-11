@@ -26,6 +26,7 @@ namespace Cloud.Test
         }
 
         [TestMethod]
+        [TestCategory("Integration")]
         public void FetchVoltageSummary()
         {
             var results = scope.RunSync<DailyVoltageSummaryCommand, VoltageSummaryDaily>(new DailyVoltageSummaryCommand { Date = new DateTime(2020, 05, 14) });
