@@ -71,16 +71,13 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
-        public async Task OneKilowattHourInOneSlot_CurrentlyCostsAboutTwoAndAHalfCents()
+        public async Task OneKilowattHourInOneSlot_CostsTheTariff()
         {
-            // SUSPECTED BUG: the energy rate (30.0605 c/kWh) is divided by 60 and then multiplied
-            // by 5, so 1 kWh adds about 2.5 cents, not 30 cents. This test pins the current
-            // behaviour: total 107.7685 + 2.5050 = 110.2735 cents = $1.10. If the tariff
-            // formula is corrected, this expectation must change to $1.38.
+            // 1 kWh at 30.0605 c/kWh on top of the 107.7685 c daily supply charge:
+            // 137.829 cents = $1.38.
             var consumption = FullDay(slotWithUsage: 100, usage: 1000m);
             var result = await Cost(Day(new DateTime(2022, 8, 1), consumption));
-            Assert.AreEqual(1.10m, result.Dollars);
+            Assert.AreEqual(1.38m, result.Dollars);
         }
     }
 }
