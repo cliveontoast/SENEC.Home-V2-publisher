@@ -1,0 +1,28 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  offline-tests:
+    # Runs the cloud-side offline tests. Tests that need Cosmos DB are tagged
+    # TestCategory("Integration") and excluded here.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      - name: Restore (locked mode)
+        run: dotnet restore Cloud.Test/Cloud.Test.csproj --locked-mode
+      - name: Test
+        run: dotnet test Cloud.Test/Cloud.Test.csproj --no-restore --filter "TestCategory!=Integration"
+
+  # Not yet in CI, and deliberately left out for now:
+  # - LocalPublisher.Framework (.NET Framework 4.7.2) needs MSBuild and NuGet
+  #   packages.config restore on a Windows runner; add once characterisation
+  #   tests exist for it.
+  # - Cloud.WebApp runs `npm install` / `ng build`, which fails under Node 24
+  #   on the dev machine; pin Node 20 here before enabling.
