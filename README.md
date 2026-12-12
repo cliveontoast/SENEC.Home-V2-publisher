@@ -97,3 +97,14 @@ dotnet restore LocalPublisher.sln
 or
 dotnet restore LocalPublisher.sln --force-evaluate
 ```
+## LocalPublisher secrets
+
+LocalPublisher.Framework reads, in this order (later wins): `appsettings.json`, user secrets, then `LP_`-prefixed environment variables.
+
+The user secrets id is `3cb2bdd1-0362-4d3a-b417-134f4f4c7439`, the same one Cloud.WebApp uses. On the Pi (Mono), put the file at:
+
+```
+~/.microsoft/usersecrets/3cb2bdd1-0362-4d3a-b417-134f4f4c7439/secrets.json
+```
+
+Keep `"AccountKey": "****"` in the committed `appsettings.json`. A missing secrets file is not an error.

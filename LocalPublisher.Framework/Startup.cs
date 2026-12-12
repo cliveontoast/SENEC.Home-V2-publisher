@@ -19,6 +19,9 @@ namespace LocalPublisherMono
             Configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", false)
+                // Shared with Cloud.WebApp / LocalPublisher.WebApp. A missing secrets.json is
+                // not an error. Later sources override earlier ones, so LP_ variables win.
+                .AddUserSecrets("3cb2bdd1-0362-4d3a-b417-134f4f4c7439")
                 .AddEnvironmentVariables("LP_")
                 .Build();
         }
