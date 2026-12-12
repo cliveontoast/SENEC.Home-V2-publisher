@@ -7,6 +7,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
+using System.Net.Security;
+using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,10 +33,38 @@ namespace SenecSource
         }
 
         public string? Content { get; set; }
+        // The SENEC battery serves HTTPS with a self-signed certificate. Only that one host
+        // may skip certificate checks; every other request must validate normally.
+        public Func<HttpRequestMessage, X509Certificate2, X509Chain, SslPolicyErrors, bool> SenecCertificateValidator {
+
+            get
+            {
+                return (HttpRequestMessage sender, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) =>
+                {
+                    if (sslPolicyErrors == SslPolicyErrors.None)
+                    {
+                        return true;
+                    }
+                    var host = sender?.RequestUri?.Host;
+                    if (!string.IsNullOrWhiteSpace(host)
+                        && string.Equals(host, _senecSettings.IP, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Serilog.Log.Verbose("accepting self-signed certificate from SENEC host {Host}", host);
+                        return true;
+                    }
+                    Serilog.Log.Warning("rejecting certificate for {Host}: {Errors}", host, sslPolicyErrors);
+                    return false;
+                };
+            }
+        }
 
         public async Task<(string? response, DateTimeOffset start, DateTimeOffset end)> Request(CancellationToken token)
         {
-            using (var client = new HttpClient())
+            var handler = new HttpClientHandler()
+            {
+                ServerCertificateCustomValidationCallback = SenecCertificateValidator
+            };
+            using (var client = new HttpClient(handler))
             {
                 using (var response = await GetResponse(client, token))
                 {
@@ -112,7 +143,7 @@ namespace SenecSource
                     _logger.Fatal(txt);
                     throw new Exception(txt);
                 }
-                return (await client.PostAsync($"http://{_senecSettings.IP}/lala.cgi", httpContent, token), _time.Now);
+                return (await client.PostAsync($"https://{_senecSettings.IP}/lala.cgi", httpContent, token), _time.Now);
             }
             catch (HttpRequestException e)
             {
