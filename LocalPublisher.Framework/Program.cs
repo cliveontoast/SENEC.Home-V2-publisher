@@ -36,7 +36,7 @@ namespace LocalPublisherMono
                 var startup = new Startup();
                 startup.ConfigureServices(services);
                 startup.ConfigureContainer(cb);
-                ServicePointManager.ServerCertificateValidationCallback = CheckValidationCallback;
+                //ServicePointManager.ServerCertificateValidationCallback = CheckValidationCallback;
                 Go(cb.Build());
             }
             catch (Exception ex)
@@ -50,11 +50,11 @@ namespace LocalPublisherMono
             }
         }
 
-        private static bool CheckValidationCallback(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors)
-        {
-            Log.Debug("yep.");
-            return true;
-        }
+        //private static bool CheckValidationCallback(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors)
+        //{
+        //    Log.Debug("yep.");
+        //    return true;
+        //}
 
         private static void Go(IContainer container)
         {
@@ -71,7 +71,7 @@ namespace LocalPublisherMono
                 tokenSource.Cancel();
             });
             Task.WaitAll(cancelTask);
-            Log.Information("Exiting");
+            Log.Information("Exiting"); 
         }
 
         public static ContainerBuilder BuildContainer(IServiceCollection services)
