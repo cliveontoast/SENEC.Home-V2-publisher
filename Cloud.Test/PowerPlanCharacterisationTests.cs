@@ -71,13 +71,11 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
-        public async Task OneKilowattHourInOneSlot_CurrentlyCostsAboutTwoAndAHalfCents()
+        public async Task OneKilowattAverageForOneSlot_CostsFiveMinutesOfEnergy()
         {
-            // SUSPECTED BUG: the energy rate (30.0605 c/kWh) is divided by 60 and then multiplied
-            // by 5, so 1 kWh adds about 2.5 cents, not 30 cents. This test pins the current
-            // behaviour: total 107.7685 + 2.5050 = 110.2735 cents = $1.10. If the tariff
-            // formula is corrected, this expectation must change to $1.38.
+            // Readings are AVERAGE watts over the 5-minute slot, not watt-hours. 1000 W for
+            // 5 minutes is 1/12 kWh, so it adds 30.0605 / 12 = 2.5050 cents:
+            // 107.7685 + 2.5050 = 110.2735 cents = $1.10. (Not a bug: #45 wrongly 'fixed' this.)
             var consumption = FullDay(slotWithUsage: 100, usage: 1000m);
             var result = await Cost(Day(new DateTime(2022, 8, 1), consumption));
             Assert.AreEqual(1.10m, result.Dollars);
