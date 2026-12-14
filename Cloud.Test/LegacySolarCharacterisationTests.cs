@@ -61,26 +61,19 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
         public async Task SolarExported_EarnsACreditAtTheFeedInRate()
         {
-            // SUSPECTED BUG (same /60 issue as A1PowerPlanCommandHandler): the feed-in rate
-            // is 7.135 c/kWh, so 1 kWh exported should credit about 7.1 cents, but this
-            // credits about 0.6 cents. Current behaviour: 107.7685 - 0.5946 = 107.1739 cents,
-            // which rounds to $1.07.
+            // 1 kWh exported earns the 7.135 c feed-in rate: 107.7685 - 7.135 = 100.6335 cents = $1.01.
             var result = await Cost(Day("SolarExported", 1000m));
-            Assert.AreEqual(1.07m, result.Dollars);
+            Assert.AreEqual(1.01m, result.Dollars);
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
         public async Task BatteryUsedAtHome_ChargesTheGridRate()
         {
-            // SUSPECTED BUG (same /60 issue): 1 kWh from the battery should cost the grid
-            // rate, about 30 cents, but this charges about 2.5 cents. Current behaviour:
-            // 107.7685 + 2.5050 = 110.2735 cents = $1.10.
+            // 1 kWh from the battery costs the grid rate: 107.7685 + 30.0605 = 137.829 cents = $1.38.
             var result = await Cost(Day("Battery", 1000m));
-            Assert.AreEqual(1.10m, result.Dollars);
+            Assert.AreEqual(1.38m, result.Dollars);
         }
     }
 }
