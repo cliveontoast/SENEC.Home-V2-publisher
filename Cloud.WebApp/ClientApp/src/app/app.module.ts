@@ -20,7 +20,6 @@ import { TemperaturesComponent } from './temperature/temperature.component';
 import { TemperatureSummaryService } from './services/temperatureSummary.service';
 import { EquipmentStateComponent } from './equipment-state/equipment-state.component';
 import { EquipmentStateService } from './services/equipment-state.service';
-import { HighPrecisionVoltagesComponent } from './high-precision-voltages/high-precision-voltages.component';
 
 @NgModule({
   declarations: [
@@ -31,8 +30,7 @@ import { HighPrecisionVoltagesComponent } from './high-precision-voltages/high-p
     PowerMovementComponent,
     TemperaturesComponent,
     EquipmentStateComponent,
-    VoltagesComponent,
-    HighPrecisionVoltagesComponent
+    VoltagesComponent
   ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'ng-cli-universal' }),
@@ -44,7 +42,6 @@ import { HighPrecisionVoltagesComponent } from './high-precision-voltages/high-p
       { path: 'power', component: PowerMovementComponent },
       { path: 'battery', component: EnergyComponent },
       { path: 'voltages', component: VoltagesComponent },
-      { path: 'hpvoltages', component: HighPrecisionVoltagesComponent },
       { path: 'temperature', component: TemperaturesComponent },
       { path: 'equipment', component: EquipmentStateComponent },
       { path: '**', component: HomeConsumptionComponent }

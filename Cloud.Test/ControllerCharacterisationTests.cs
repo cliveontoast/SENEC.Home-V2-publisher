@@ -1,4 +1,4 @@
-﻿using Client.WebApp.Controllers;
+using Client.WebApp.Controllers;
 using Domain.Commands;
 using Entities;
 using MediatR;
@@ -74,13 +74,6 @@ namespace Cloud.Test
         public async Task TemperatureSummary_HandlerFailure_IsAProblem()
         {
             var c = new TemperatureSummaryController(Logger, Failing<DailyTemperatureSummaryCommand, TemperatureInverterSummaryDaily>().Object);
-            AssertProblem(await c.Get("2022-08-01"), Boom);
-        }
-
-        [TestMethod]
-        public async Task VoltageMoment_HandlerFailure_IsAProblem()
-        {
-            var c = new VoltageMomentController(Logger, Failing<DailyVoltageMomentCommand, VoltageMomentDaily>().Object);
             AssertProblem(await c.Get("2022-08-01"), Boom);
         }
 
