@@ -10,9 +10,8 @@ namespace Cloud.Test
 {
     // Characterisation tests for the two "with battery" plans: Midday Saver and A1 legacy
     // solar with battery. They pin what the code does TODAY and run without Cosmos DB.
-    // Every energy charge goes through A1PowerPlanCommandHandler.GetCents, so 1 kWh in one
-    // five-minute slot costs rate / 12 cents (the suspected /60 bug flagged in
-    // PowerPlanCharacterisationTests), not the full c/kWh rate.
+    // Every energy charge goes through A1PowerPlanCommandHandler.GetCents, so since the
+    // energy rate fix (#45) 1 kWh in one five-minute slot costs the full c/kWh rate.
     [TestClass]
     [TestCategory("Offline")]
     public class SolarWithBatteryCharacterisationTests
@@ -89,24 +88,23 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
         public async Task MiddaySaver_GridToHome_IsChargedByTimeOfDay()
         {
-            // 1 kWh at 08:20 (off-peak 22): 120 + 22/12 = 121.83 c -> $1.22
-            Assert.AreEqual(1.22m, await MiddaySaver(Home(PlanDay, "Grid", Slot(8, 20))));
-            // 1 kWh at 10:00 (super off-peak 8): 120 + 8/12 = 120.67 c -> $1.21
-            Assert.AreEqual(1.21m, await MiddaySaver(Home(PlanDay, "Grid", Slot(10))));
-            // 1 kWh at 16:00 (peak 50): 120 + 50/12 = 124.17 c -> $1.24
-            Assert.AreEqual(1.24m, await MiddaySaver(Home(PlanDay, "Grid", Slot(16))));
-            // 1 kWh at 21:00 (back to off-peak 22): $1.22
-            Assert.AreEqual(1.22m, await MiddaySaver(Home(PlanDay, "Grid", Slot(21))));
+            // 1 kWh at 08:20 (off-peak 22): 120 + 22 = 142 c -> $1.42
+            Assert.AreEqual(1.42m, await MiddaySaver(Home(PlanDay, "Grid", Slot(8, 20))));
+            // 1 kWh at 10:00 (super off-peak 8): 120 + 8 = 128 c -> $1.28
+            Assert.AreEqual(1.28m, await MiddaySaver(Home(PlanDay, "Grid", Slot(10))));
+            // 1 kWh at 16:00 (peak 50): 120 + 50 = 170 c -> $1.70
+            Assert.AreEqual(1.70m, await MiddaySaver(Home(PlanDay, "Grid", Slot(16))));
+            // 1 kWh at 21:00 (back to off-peak 22): $1.42
+            Assert.AreEqual(1.42m, await MiddaySaver(Home(PlanDay, "Grid", Slot(21))));
         }
 
         [TestMethod]
         public async Task MiddaySaver_SolarExported_EarnsAFeedInCredit()
         {
-            // 120 - 7.135/12 = 119.41 c -> $1.19
-            Assert.AreEqual(1.19m, await MiddaySaver(Home(PlanDay, "SolarExported")));
+            // 120 - 7.135 = 112.865 c -> $1.13
+            Assert.AreEqual(1.13m, await MiddaySaver(Home(PlanDay, "SolarExported")));
         }
 
         [TestMethod]
@@ -138,12 +136,12 @@ namespace Cloud.Test
         {
             // Home grid usage is ignored when power movements are given.
             Assert.AreEqual(1.20m, await MiddaySaver(Home(PlanDay, "Grid", Slot(16)), Power()));
-            // Grid to battery at peak: 120 + 50/12 -> $1.24
-            Assert.AreEqual(1.24m, await MiddaySaver(Home(PlanDay), Power("GridToBattery", Slot(16))));
-            // Battery to grid earns the feed-in rate: $1.19
-            Assert.AreEqual(1.19m, await MiddaySaver(Home(PlanDay), Power("BatteryToGrid")));
-            // Grid to home at super off-peak: $1.21
-            Assert.AreEqual(1.21m, await MiddaySaver(Home(PlanDay), Power("GridToHome", Slot(10))));
+            // Grid to battery at peak: 120 + 50 -> $1.70
+            Assert.AreEqual(1.70m, await MiddaySaver(Home(PlanDay), Power("GridToBattery", Slot(16))));
+            // Battery to grid earns the feed-in rate: $1.13
+            Assert.AreEqual(1.13m, await MiddaySaver(Home(PlanDay), Power("BatteryToGrid")));
+            // Grid to home at super off-peak: $1.28
+            Assert.AreEqual(1.28m, await MiddaySaver(Home(PlanDay), Power("GridToHome", Slot(10))));
         }
 
         // ---- A1 legacy solar with battery (supply 107.7685 c/day, flat 30.0605 c/kWh) ----
@@ -161,19 +159,18 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        [TestCategory("SuspectedBug")]
         public async Task LegacyWithBattery_GridToHome_IsAFlatRate()
         {
-            // 107.7685 + 30.0605/12 = 110.27 c -> $1.10 at any time of day
-            Assert.AreEqual(1.10m, await LegacyWithBattery(Home(PlanDay, "Grid", Slot(3))));
-            Assert.AreEqual(1.10m, await LegacyWithBattery(Home(PlanDay, "Grid", Slot(17))));
+            // 107.7685 + 30.0605 = 137.829 c -> $1.38 at any time of day
+            Assert.AreEqual(1.38m, await LegacyWithBattery(Home(PlanDay, "Grid", Slot(3))));
+            Assert.AreEqual(1.38m, await LegacyWithBattery(Home(PlanDay, "Grid", Slot(17))));
         }
 
         [TestMethod]
         public async Task LegacyWithBattery_SolarExported_EarnsAFeedInCredit()
         {
-            // 107.7685 - 7.135/12 = 107.17 c -> $1.07
-            Assert.AreEqual(1.07m, await LegacyWithBattery(Home(PlanDay, "SolarExported")));
+            // 107.7685 - 7.135 = 100.6335 c -> $1.01
+            Assert.AreEqual(1.01m, await LegacyWithBattery(Home(PlanDay, "SolarExported")));
         }
 
         [TestMethod]
@@ -186,8 +183,8 @@ namespace Cloud.Test
         [TestMethod]
         public async Task LegacyWithBattery_PowerMovements_GridToBatteryAndBatteryToGrid()
         {
-            Assert.AreEqual(1.10m, await LegacyWithBattery(Home(PlanDay), Power("GridToBattery")));
-            Assert.AreEqual(1.07m, await LegacyWithBattery(Home(PlanDay), Power("BatteryToGrid")));
+            Assert.AreEqual(1.38m, await LegacyWithBattery(Home(PlanDay), Power("GridToBattery")));
+            Assert.AreEqual(1.01m, await LegacyWithBattery(Home(PlanDay), Power("BatteryToGrid")));
         }
     }
 }
