@@ -71,13 +71,14 @@ namespace Cloud.Test
         }
 
         [TestMethod]
-        public async Task OneKilowattHourInOneSlot_CostsTheTariff()
+        public async Task OneKilowattAverageForOneSlot_CostsFiveMinutesOfEnergy()
         {
-            // 1 kWh at 30.0605 c/kWh on top of the 107.7685 c daily supply charge:
-            // 137.829 cents = $1.38.
+            // Readings are AVERAGE watts over the 5-minute slot, not watt-hours. 1000 W for
+            // 5 minutes is 1/12 kWh, so it adds 30.0605 / 12 = 2.5050 cents:
+            // 107.7685 + 2.5050 = 110.2735 cents = $1.10. (Not a bug: #45 wrongly 'fixed' this.)
             var consumption = FullDay(slotWithUsage: 100, usage: 1000m);
             var result = await Cost(Day(new DateTime(2022, 8, 1), consumption));
-            Assert.AreEqual(1.38m, result.Dollars);
+            Assert.AreEqual(1.10m, result.Dollars);
         }
     }
 }

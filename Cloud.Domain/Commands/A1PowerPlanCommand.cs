@@ -1,4 +1,4 @@
-﻿using Entities;
+using Entities;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -62,10 +62,12 @@ namespace Domain.Commands
                    where slot.From <= usage.TimeOfDay
                    where slot.To > usage.TimeOfDay
                    select
-                    // Supply charge for this 5-minute slot, plus the energy used in the slot.
-                    // usage.WattHours is energy for one 5-minute interval, so it is not divided again.
-                    model.SupplyChargePer1Minute * 5
-                     + slot.WattRate * Math.Max(0, usage.WattHours ?? 0);
+                    // usage.WattHours is the AVERAGE power in watts over the 5-minute slot
+                    // (watt-seconds / interval seconds), not energy. W / 60 is Wh per minute,
+                    // so (supply per minute + rate * W / 60) * 5 is the slot's cost. See #45 revert.
+                    (model.SupplyChargePer1Minute + slot.WattRate * Math.Max(0, usage.WattHours ?? 0)  / 60) // per minute
+                     * 5 // per five minutes
+                     ;
         }
     }
 

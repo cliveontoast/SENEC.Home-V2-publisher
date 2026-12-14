@@ -63,17 +63,19 @@ namespace Cloud.Test
         [TestMethod]
         public async Task SolarExported_EarnsACreditAtTheFeedInRate()
         {
-            // 1 kWh exported earns the 7.135 c feed-in rate: 107.7685 - 7.135 = 100.6335 cents = $1.01.
+            // Readings are average watts per 5-minute slot: 1000 W for 5 minutes is 1/12 kWh,
+            // credited at 7.135 c/kWh = 0.5946 cents. 107.7685 - 0.5946 = 107.1739 cents = $1.07.
             var result = await Cost(Day("SolarExported", 1000m));
-            Assert.AreEqual(1.01m, result.Dollars);
+            Assert.AreEqual(1.07m, result.Dollars);
         }
 
         [TestMethod]
         public async Task BatteryUsedAtHome_ChargesTheGridRate()
         {
-            // 1 kWh from the battery costs the grid rate: 107.7685 + 30.0605 = 137.829 cents = $1.38.
+            // 1000 W from the battery for 5 minutes (1/12 kWh) at the grid rate:
+            // 107.7685 + 2.5050 = 110.2735 cents = $1.10.
             var result = await Cost(Day("Battery", 1000m));
-            Assert.AreEqual(1.38m, result.Dollars);
+            Assert.AreEqual(1.10m, result.Dollars);
         }
     }
 }
