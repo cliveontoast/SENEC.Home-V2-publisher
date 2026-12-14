@@ -45,7 +45,7 @@ import { EquipmentStateService } from './services/equipment-state.service';
       { path: 'temperature', component: TemperaturesComponent },
       { path: 'equipment', component: EquipmentStateComponent },
       { path: '**', component: HomeConsumptionComponent }
-], { relativeLinkResolution: 'legacy' })
+], {})
   ],
   providers: [
     VoltageSummaryService,
