@@ -62,10 +62,9 @@ namespace Domain.Commands
                    where slot.From <= usage.TimeOfDay
                    where slot.To > usage.TimeOfDay
                    select
-                    // Supply charge for this 5-minute slot, plus the energy used in the slot.
-                    // usage.WattHours is energy for one 5-minute interval, so it is not divided again.
-                    model.SupplyChargePer1Minute * 5
-                     + slot.WattRate * Math.Max(0, usage.WattHours ?? 0);
+                    (model.SupplyChargePer1Minute + slot.WattRate * Math.Max(0, usage.WattHours ?? 0)  / 60) // per minute
+                     * 5 // per five minutes
+                     ;
         }
     }
 
