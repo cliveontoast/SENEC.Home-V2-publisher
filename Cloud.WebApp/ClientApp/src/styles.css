@@ -14,3 +14,9 @@ code {
   background-color: #1b6ec2;
   border-color: #1861ac;
 }
+
+/* Highcharts 11+ draws the area-series legend circle with the series marker's
+   outline. Highcharts 10 drew a plain filled circle; keep that look. */
+.highcharts-legend-item rect.highcharts-point {
+  stroke-width: 0;
+}
