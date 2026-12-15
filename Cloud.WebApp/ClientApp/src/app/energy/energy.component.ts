@@ -40,7 +40,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           label: {
               text: 'Far too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -50,7 +51,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           label: {
               text: 'High',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -60,7 +62,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           label: {
               text: 'Good',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -70,7 +73,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           label: {
               text: 'Low',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -80,7 +84,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           label: {
               text: 'Far too low',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }

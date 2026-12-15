@@ -3,6 +3,7 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { AppModule } from './app/app.module';
 import { environment } from './environments/environment';
+import { useHighcharts10Look } from './app/highcharts-v10-look';
 
 export function getBaseUrl() {
   return document.getElementsByTagName('base')[0].href;
@@ -11,6 +12,8 @@ export function getBaseUrl() {
 const providers = [
   { provide: 'BASE_URL', useFactory: getBaseUrl, deps: [] }
 ];
+
+useHighcharts10Look();
 
 if (environment.production) {
   enableProdMode();

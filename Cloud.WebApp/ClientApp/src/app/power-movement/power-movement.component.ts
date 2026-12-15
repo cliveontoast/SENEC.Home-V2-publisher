@@ -42,7 +42,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Far too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -52,7 +53,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -62,7 +64,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Good',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -72,7 +75,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too low',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }
@@ -165,7 +169,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Far too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -175,7 +180,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -185,7 +191,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Good',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -195,7 +202,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too low',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }
@@ -307,7 +315,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Far too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -317,7 +326,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too high',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -327,7 +337,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Good',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }, {
@@ -337,7 +348,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           label: {
               text: 'Too low',
               style: {
-                  color: '#606060'
+                  color: '#606060',
+                  fontSize: '12px'
               }
           }
         }
