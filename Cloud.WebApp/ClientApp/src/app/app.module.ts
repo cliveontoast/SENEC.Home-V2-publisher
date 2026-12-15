@@ -1,5 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { APP_ID, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
@@ -33,7 +33,7 @@ import { EquipmentStateService } from './services/equipment-state.service';
     VoltagesComponent
   ],
   imports: [
-    BrowserModule.withServerTransition({ appId: 'ng-cli-universal' }),
+    BrowserModule,
     HttpClientModule,
     FormsModule,
     HighchartsChartModule,
@@ -48,6 +48,8 @@ import { EquipmentStateService } from './services/equipment-state.service';
 ], {})
   ],
   providers: [
+    // Replaces the deprecated BrowserModule.withServerTransition({ appId }) (Angular 16).
+    { provide: APP_ID, useValue: 'ng-cli-universal' },
     VoltageSummaryService,
     HomeConsumptionService,
     EquipmentStateService,
