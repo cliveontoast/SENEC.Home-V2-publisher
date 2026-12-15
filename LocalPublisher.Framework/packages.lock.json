@@ -436,9 +436,9 @@
       },
       "System.Text.Json": {
         "type": "Direct",
-        "requested": "[6.0.6, 6.0.6]",
-        "resolved": "6.0.6",
-        "contentHash": "GZ+62pLOr544jwSvyXv5ezSfzlFBTjLuPhgOS2dnKuknAA8dPNUGXLKTHf9XdsudU9JpbtweXnE4oEiKEB2T1Q=="
+        "requested": "[6.0.10, 6.0.10]",
+        "resolved": "6.0.10",
+        "contentHash": "NSB0kDipxn2ychp88NXWfFRFlmi1bst/xynOutbnpEfRCT9JZkZ7KOmF/I/hNKo2dILiMGnqblm+j1sggdLB9g=="
       },
       "System.Threading.Tasks.Extensions": {
         "type": "Direct",
