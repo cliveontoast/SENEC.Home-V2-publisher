@@ -1,7 +1,7 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { APP_ID, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 
 import { AppComponent } from './app.component';
@@ -34,7 +34,6 @@ import { EquipmentStateService } from './services/equipment-state.service';
   ],
   imports: [
     BrowserModule,
-    HttpClientModule,
     FormsModule,
     HighchartsChartModule,
     RouterModule.forRoot([
@@ -50,6 +49,8 @@ import { EquipmentStateService } from './services/equipment-state.service';
   providers: [
     // Replaces the deprecated BrowserModule.withServerTransition({ appId }) (Angular 16).
     { provide: APP_ID, useValue: 'ng-cli-universal' },
+    // Replaces the deprecated HttpClientModule (Angular 18).
+    provideHttpClient(withInterceptorsFromDi()),
     VoltageSummaryService,
     HomeConsumptionService,
     EquipmentStateService,
