@@ -5,16 +5,18 @@
     <tr style="font-weight: bolder;">Savings ratio</tr>
     <tr style="font-weight: bolder;">Savings cash</tr>
   </td>
-  <td *ngFor="let plan of moneyPlans" style="padding-left: 1rem;" >
-    <tr style="font-weight: bolder;">{{plan.name}}</tr>
-    <tr>{{plan.cost | currency}}</tr>
-    <tr><span *ngIf="plan != moneyPlans[0]">
-      {{(1 - (plan.cost / moneyPlans[0].cost) | percent)}}
-    </span></tr> 
-    <tr><span *ngIf="plan != moneyPlans[0]">
-      {{ moneyPlans[0].cost - plan.cost | currency}}
-    </span></tr>
-  </td>
+  @for (plan of moneyPlans; track plan.name) {
+    <td style="padding-left: 1rem;" >
+      <tr style="font-weight: bolder;">{{plan.name}}</tr>
+      <tr>{{plan.cost | currency}}</tr>
+      <tr>@if (plan != moneyPlans[0]) {<span>
+        {{(1 - (plan.cost / moneyPlans[0].cost) | percent)}}
+      </span>}</tr>
+      <tr>@if (plan != moneyPlans[0]) {<span>
+        {{ moneyPlans[0].cost - plan.cost | currency}}
+      </span>}</tr>
+    </td>
+  }
 </table>
 
 <div style="display: block;" >
