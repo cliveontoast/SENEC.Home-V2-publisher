@@ -220,6 +220,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'brown',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: 'black',
         lineWidth: 1,
         name: 'Grid to battery'
@@ -227,6 +228,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'gray',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: '#006AFF',
         lineWidth: 1,
         name: 'zero'
@@ -234,6 +236,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'lightblue',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: '#006AFF',
         lineWidth: 1,
         name: 'Battery to home'
@@ -260,6 +263,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           marker: {
               radius: 0
           },
+          // Highcharts 11+ drops plotOptions.area.pointStart when the chart updates.
+          pointStart: Date.UTC(2018, 1, 13, 0, 0, 0)
       },
       spline: {
         lineWidth: 2,
@@ -366,6 +371,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'lightblue',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: '#006AFF',
         lineWidth: 1,
         name: 'Battery to home'
@@ -373,6 +379,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'gray',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: 'black',
         lineWidth: 1,
         name: 'Grid to home'
@@ -380,6 +387,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'brown',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: 'black',
         lineWidth: 1,
         name: 'Grid to battery'
@@ -394,6 +402,8 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
           marker: {
               radius: 0
           },
+          // Highcharts 11+ drops plotOptions.area.pointStart when the chart updates.
+          pointStart: Date.UTC(2018, 1, 13, 0, 0, 0)
       },
       spline: {
         lineWidth: 2,

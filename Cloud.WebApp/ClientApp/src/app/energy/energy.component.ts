@@ -106,6 +106,8 @@ export class EnergyComponent implements OnInit, OnDestroy {
           marker: {
               radius: 0
           },
+          // Highcharts 11+ drops plotOptions.area.pointStart when the chart updates.
+          pointStart: Date.UTC(2018, 1, 13, 0, 0, 0)
       },
       spline: {
         lineWidth: 4,

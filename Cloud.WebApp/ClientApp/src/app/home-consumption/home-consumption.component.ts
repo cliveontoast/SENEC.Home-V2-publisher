@@ -105,6 +105,7 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'lightblue',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: '#60DAFF',
         lineWidth: 1,
         name: 'Battery to home'
@@ -119,6 +120,7 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
       {
         type: 'area',
         color: 'gray',
+        fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: 'black',
         lineWidth: 1,
         name: 'From grid (fossil fuels)'
