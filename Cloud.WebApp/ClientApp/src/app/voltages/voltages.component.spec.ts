@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { VoltagesComponent } from './voltages.component';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { VoltageSummaryService } from '../services/voltageSummary.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CounterComponent', () => {
   let component: VoltagesComponent;
@@ -14,12 +15,13 @@ describe('CounterComponent', () => {
     TestBed.configureTestingModule({
       declarations: [VoltagesComponent],
       imports: [
-        FormsModule,
-        HttpClientTestingModule
+        FormsModule
       ],
       providers: [
         VoltageSummaryService,
-        { provide: 'BASE_URL', useValue: 'baseUrl/' }
+        { provide: 'BASE_URL', useValue: 'baseUrl/' },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
       ]
     })
     .compileComponents();
