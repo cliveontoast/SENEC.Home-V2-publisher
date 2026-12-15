@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
+import { ChartConstructorType } from 'highcharts-angular';
 import { TemperatureSummaryService } from '../services/temperatureSummary.service';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
@@ -10,12 +11,12 @@ import { EquipmentStateService } from '../services/equipment-state.service';
 @Component({
   selector: 'app-equipment-state',
   templateUrl: './equipment-state.component.html',
-  styleUrls: ['./equipment-state.component.css']
+  styleUrls: ['./equipment-state.component.css'],
+  standalone: false
 })
 export class EquipmentStateComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
-  Highcharts: typeof Highcharts = Highcharts; // required
-  chartConstructor: string = 'chart'; // optional string, defaults to 'chart'
+  chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
   chartOptions: Highcharts.Options = {
     title: { text: 'States of the battery' },
     chart: {
@@ -62,10 +63,7 @@ export class EquipmentStateComponent implements OnInit, OnDestroy {
       },
     }
   }; // required
-  chartCallback: Highcharts.ChartCallbackFunction = function (chart) {  }; // optional function, defaults to null
-  updateFlag: boolean = true; // optional boolean
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
-  runOutsideAngularFlag: boolean = false; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
 
@@ -108,7 +106,8 @@ export class EquipmentStateComponent implements OnInit, OnDestroy {
   private applyData(value: DailyEquipmentStatesSummaryDto){
     //this.chartOptions.plotOptions.spline.pointStart = Date.UTC(2019, 5, 19, 0, 0, 0);
     this.chartOptions.series = value.states as Highcharts.SeriesAreaOptions[];
-    this.updateFlag = true;
+    // A new options object tells highcharts-angular 5 to redraw the chart.
+    this.chartOptions = { ...this.chartOptions };
   }
 
   getDay(addDays: number): Date {

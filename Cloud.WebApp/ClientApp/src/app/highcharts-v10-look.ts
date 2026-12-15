@@ -1,8 +1,8 @@
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
 
 // Highcharts 11 and later changed many default styles (colour palette, fonts,
 // legend symbols, tooltip, axis colours, date formats). These are the
-// Highcharts 10 defaults, set once for every chart so the site keeps its look.
+// Highcharts 10 defaults, given to provideHighcharts in app.module so the site keeps its look.
 // Each chart's own options still override them. Plot band label font sizes
 // are set in each chart, because plot bands have no shared defaults.
 
@@ -106,7 +106,3 @@ export const highcharts10Look: Highcharts.Options = {
     }
   }
 };
-
-export function useHighcharts10Look(): void {
-  Highcharts.setOptions(highcharts10Look);
-}
