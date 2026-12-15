@@ -16,11 +16,11 @@ jobs:
         with:
           dotnet-version: 8.0.x
       # Cloud.Test references Cloud.WebApp, whose Debug build runs `npm install`
-      # in ClientApp. Angular 14's node-sass does not build on the runner's
-      # default Node, so pin Node 16 until the Angular upgrade.
+      # in ClientApp. Pin Node to the version the Angular release needs
+      # (Angular 17: Node 18.13+; Angular 20 drops Node 18).
       - uses: actions/setup-node@v4
         with:
-          node-version: 16.x
+          node-version: 18.x
       - name: Restore (locked mode)
         run: dotnet restore Cloud.Test/Cloud.Test.csproj --locked-mode
       - name: Test
@@ -31,4 +31,4 @@ jobs:
   #   packages.config restore on a Windows runner; add once characterisation
   #   tests exist for it.
   # - A production `ng build` / `dotnet publish` of Cloud.WebApp; the test job
-  #   above already builds it on Node 16 via `npm install`.
+  #   above already builds it on Node 18 via `npm install`.
