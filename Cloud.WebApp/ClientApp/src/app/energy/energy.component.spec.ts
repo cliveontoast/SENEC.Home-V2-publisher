@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { EnergyComponent } from './energy.component';
+import { EnergySummaryService } from '../services/energySummary.service';
+import { InitialDateService } from '../services/initial-date.service';
+import { provideHighcharts } from 'highcharts-angular';
+import { highcharts10Look } from '../highcharts-v10-look';
 
 describe('EnergyComponent', () => {
   let component: EnergyComponent;
@@ -9,6 +15,14 @@ describe('EnergyComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EnergyComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: 'BASE_URL', useValue: 'baseUrl/' },
+        EnergySummaryService,
+        InitialDateService,
+        provideHighcharts({ options: highcharts10Look }),
+      ],
     })
     .compileComponents();
   });

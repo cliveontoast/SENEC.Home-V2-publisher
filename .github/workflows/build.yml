@@ -26,6 +26,22 @@ jobs:
       - name: Test
         run: dotnet test Cloud.Test/Cloud.Test.csproj --no-restore --filter "TestCategory!=Integration"
 
+  angular-tests:
+    # Runs the Angular unit specs headless (karma + ChromeHeadless).
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Cloud.WebApp/ClientApp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+      - name: Install
+        run: npm ci
+      - name: Test
+        run: npx ng test --watch=false --browsers=ChromeHeadless
+
   # Not yet in CI, and deliberately left out for now:
   # - LocalPublisher.Framework (.NET Framework 4.7.2) needs MSBuild and NuGet
   #   packages.config restore on a Windows runner; add once characterisation
