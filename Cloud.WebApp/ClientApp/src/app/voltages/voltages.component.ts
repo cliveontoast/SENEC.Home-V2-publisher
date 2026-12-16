@@ -1,9 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { VoltageSummaryService } from '../services/voltageSummary.service';
 import type Highcharts from 'highcharts/esm/highcharts';
@@ -11,21 +6,21 @@ import {
   ChartConstructorType,
   HighchartsChartComponent,
 } from 'highcharts-angular';
-import { InitialDateService } from '../services/initial-date.service';
-import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyVoltageSummaryDto } from '../dto/dailyVoltageSummaryDto';
-import { Observable, Subject } from 'rxjs';
+import { DailyData, withSeriesData } from '../daily-data';
 
 @Component({
   selector: 'app-voltages',
   templateUrl: './voltages.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [HighchartsChartComponent, DatePipe],
 })
-export class VoltagesComponent implements OnInit, OnDestroy {
-  cancel$ = new Subject<void>();
+export class VoltagesComponent {
+  private readonly voltageSummaryService = inject(VoltageSummaryService);
+  readonly daily = new DailyData<DailyVoltageSummaryDto>((date) =>
+    this.voltageSummaryService.get(date),
+  );
   chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
-  chartOptions: Highcharts.Options = {
+  private readonly baseOptions: Highcharts.Options = {
     title: { text: 'Voltages of each phase over the day' },
     chart: {
       zooming: {
@@ -130,76 +125,26 @@ export class VoltagesComponent implements OnInit, OnDestroy {
   }; // required
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
 
-  displayDate: Date = new Date();
-
-  constructor(
-    private voltageSummaryService: VoltageSummaryService,
-    private initialDateService: InitialDateService,
-  ) {}
-
-  ngOnDestroy(): void {
-    this.cancel$.next();
-    this.cancel$.complete();
-  }
-
-  ngOnInit() {
-    this.initialDateService.today
-      .pipe(
-        take(1),
-        tap((s) => (this.displayDate = s)),
-        switchMap((s) => this.refresh$),
-      )
-      .subscribe();
-    this.initialDateService.refresh$
-      .pipe(switchMap(() => this.refresh$))
-      .subscribe();
-  }
-
-  get refresh$(): Observable<any> {
-    this.cancel$.next();
-    return this.getData().pipe(
-      takeUntil(this.cancel$),
-      tap((a) => this.applyData(a)),
-    );
-  }
-
-  refresh() {
-    this.refresh$.subscribe();
-  }
-
-  private getData(): Observable<DailyVoltageSummaryDto> {
-    return this.voltageSummaryService.get(this.displayDate);
-  }
-
-  private applyData(value: DailyVoltageSummaryDto) {
-    this.chartOptions.plotOptions.spline.pointStart = Date.UTC(
-      2019,
-      5,
-      19,
-      0,
-      0,
-      0,
-    );
-    this.chartOptions.series[0]['data'] = value.phases[0].data;
-    this.chartOptions.series[1]['data'] = value.phases[1].data;
-    this.chartOptions.series[2]['data'] = value.phases[2].data;
-    // A new options object tells highcharts-angular 5 to redraw the chart.
-    this.chartOptions = { ...this.chartOptions };
-  }
-
-  getDay(addDays: number): Date {
-    var dte = new Date(this.displayDate.toUTCString());
-    dte.setDate(dte.getDate() + addDays);
-    return dte;
-  }
-
-  previousDay() {
-    this.displayDate = this.getDay(-1);
-    this.refresh();
-  }
-
-  nextDay() {
-    this.displayDate = this.getDay(+1);
-    this.refresh();
-  }
+  // A new options object each time tells highcharts-angular 5 to redraw the chart.
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    if (!loaded) return this.baseOptions;
+    const value = loaded.value;
+    const base = this.baseOptions;
+    return {
+      ...base,
+      plotOptions: {
+        ...base.plotOptions,
+        spline: {
+          ...base.plotOptions.spline,
+          pointStart: Date.UTC(2019, 5, 19, 0, 0, 0),
+        },
+      },
+      series: withSeriesData(base.series, [
+        value.phases[0].data,
+        value.phases[1].data,
+        value.phases[2].data,
+      ]),
+    };
+  });
 }

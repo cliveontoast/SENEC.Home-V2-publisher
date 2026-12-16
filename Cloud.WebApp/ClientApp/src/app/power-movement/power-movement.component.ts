@@ -1,9 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { PowerMovementService } from '../services/power-movement.service';
 import type Highcharts from 'highcharts/esm/highcharts';
@@ -11,23 +6,23 @@ import {
   ChartConstructorType,
   HighchartsChartComponent,
 } from 'highcharts-angular';
-import { InitialDateService } from '../services/initial-date.service';
-import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { PowerMovementDto } from '../dto/dailyPowerMovementDto';
-import { Observable, Subject } from 'rxjs';
+import { DailyData, withSeriesData } from '../daily-data';
 
 @Component({
   selector: 'app-power-movement',
   templateUrl: './power-movement.component.html',
   styleUrls: ['./power-movement.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [HighchartsChartComponent, DatePipe],
 })
-export class PowerMovementComponent implements OnInit, OnDestroy {
-  cancel$ = new Subject<void>();
+export class PowerMovementComponent {
+  private readonly powerMovementService = inject(PowerMovementService);
+  readonly daily = new DailyData<PowerMovementDto>((date) =>
+    this.powerMovementService.get(date),
+  );
   chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
 
-  solarChartOptions: Highcharts.Options = {
+  private readonly solarBaseOptions: Highcharts.Options = {
     title: { text: 'Solar production' },
     chart: {
       // type: 'area',
@@ -156,7 +151,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
     },
   }; // required
 
-  batteryChartOptions: Highcharts.Options = {
+  private readonly batteryBaseOptions: Highcharts.Options = {
     title: { text: 'Battery charge and discharge' },
     chart: {
       // type: 'area',
@@ -309,7 +304,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
     },
   }; // required
 
-  homeChartOptions: Highcharts.Options = {
+  private readonly homeBaseOptions: Highcharts.Options = {
     title: { text: 'Home consumption' },
     chart: {
       // type: 'area',
@@ -452,92 +447,59 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
 
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
 
-  displayDate: Date = new Date();
+  // A new options object each time tells highcharts-angular 5 to redraw the chart.
+  readonly solarChartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    const base = this.solarBaseOptions;
+    if (!loaded) return base;
+    const value = loaded.value;
+    return {
+      ...base,
+      plotOptions: {
+        ...base.plotOptions,
+        area: {
+          ...base.plotOptions.area,
+          pointStart: Date.UTC(2019, 5, 19, 0, 0, 0),
+        },
+      },
+      series: withSeriesData(base.series, [
+        value.fromSunToGrid.data,
+        value.fromSunToBattery.data,
+        value.fromSunToHome.data,
+      ]),
+    };
+  });
 
-  constructor(
-    private powerMovementService: PowerMovementService,
-    private initialDateService: InitialDateService,
-  ) {}
+  readonly batteryChartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    const base = this.batteryBaseOptions;
+    if (!loaded) return base;
+    const value = loaded.value;
+    return {
+      ...base,
+      series: withSeriesData(base.series, [
+        value.fromSunToBattery.data,
+        value.fromGridToBattery.data,
+        value.fromBatteryToHome.data, // get to zero again
+        value.fromBatteryToHomeNeg.data,
+        value.fromBatteryToCommunityNeg.data,
+      ]),
+    };
+  });
 
-  ngOnDestroy(): void {
-    this.cancel$.next();
-    this.cancel$.complete();
-  }
-
-  ngOnInit() {
-    this.initialDateService.today
-      .pipe(
-        take(1),
-        tap((s) => (this.displayDate = s)),
-        switchMap((s) => this.refresh$),
-      )
-      .subscribe();
-    this.initialDateService.refresh$
-      .pipe(switchMap(() => this.refresh$))
-      .subscribe();
-  }
-
-  get refresh$(): Observable<any> {
-    this.cancel$.next();
-    return this.getData().pipe(
-      takeUntil(this.cancel$),
-      tap((a) => this.applyData(a)),
-    );
-  }
-
-  refresh() {
-    this.refresh$.subscribe();
-  }
-
-  private getData(): Observable<PowerMovementDto> {
-    return this.powerMovementService.get(this.displayDate);
-  }
-
-  private applyData(value: PowerMovementDto) {
-    this.solarChartOptions.plotOptions.area.pointStart = Date.UTC(
-      2019,
-      5,
-      19,
-      0,
-      0,
-      0,
-    );
-    this.solarChartOptions.series[0]['data'] = value.fromSunToGrid.data;
-    this.solarChartOptions.series[1]['data'] = value.fromSunToBattery.data;
-    this.solarChartOptions.series[2]['data'] = value.fromSunToHome.data;
-
-    this.batteryChartOptions.series[0]['data'] = value.fromSunToBattery.data;
-    this.batteryChartOptions.series[1]['data'] = value.fromGridToBattery.data;
-    this.batteryChartOptions.series[2]['data'] = value.fromBatteryToHome.data; // get to zero again
-    this.batteryChartOptions.series[3]['data'] =
-      value.fromBatteryToHomeNeg.data;
-    this.batteryChartOptions.series[4]['data'] =
-      value.fromBatteryToCommunityNeg.data;
-
-    this.homeChartOptions.series[0]['data'] = value.fromSunToHome.data;
-    this.homeChartOptions.series[1]['data'] = value.fromBatteryToHome.data;
-    this.homeChartOptions.series[2]['data'] = value.fromGridToHome.data;
-    this.homeChartOptions.series[3]['data'] = value.fromGridToBattery.data;
-
-    // A new options object tells highcharts-angular 5 to redraw the chart.
-    this.solarChartOptions = { ...this.solarChartOptions };
-    this.batteryChartOptions = { ...this.batteryChartOptions };
-    this.homeChartOptions = { ...this.homeChartOptions };
-  }
-
-  getDay(addDays: number): Date {
-    var dte = new Date(this.displayDate.toUTCString());
-    dte.setDate(dte.getDate() + addDays);
-    return dte;
-  }
-
-  previousDay() {
-    this.displayDate = this.getDay(-1);
-    this.refresh();
-  }
-
-  nextDay() {
-    this.displayDate = this.getDay(+1);
-    this.refresh();
-  }
+  readonly homeChartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    const base = this.homeBaseOptions;
+    if (!loaded) return base;
+    const value = loaded.value;
+    return {
+      ...base,
+      series: withSeriesData(base.series, [
+        value.fromSunToHome.data,
+        value.fromBatteryToHome.data,
+        value.fromGridToHome.data,
+        value.fromGridToBattery.data,
+      ]),
+    };
+  });
 }

@@ -14,7 +14,7 @@
   <highcharts-chart 
 
     [constructorType]="chartConstructor"
-    [options]="chartOptions"
+    [options]="chartOptions()"
 
     [oneToOne]="oneToOneFlag"
     style="width: 100%; height: 800px; display: block;"
@@ -23,9 +23,9 @@
     Non-Commercial License
   </span>
   <div style="text-align: center;">
-    <a (click)="previousDay()">Previous </a>&nbsp;
-    <span style="font-weight: bold">{{ displayDate | date : 'fullDate'}}</span>&nbsp;
-    <a (click)="nextDay()"> Next</a>
-    <a (click)="refresh()"> Refresh</a>
+    <a (click)="daily.previousDay()">Previous </a>&nbsp;
+    <span style="font-weight: bold">{{ daily.displayDate() | date : 'fullDate'}}</span>&nbsp;
+    <a (click)="daily.nextDay()"> Next</a>
+    <a (click)="daily.refresh()"> Refresh</a>
   </div>
 </div>

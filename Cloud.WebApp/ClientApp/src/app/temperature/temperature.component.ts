@@ -1,9 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TemperatureSummaryService } from '../services/temperatureSummary.service';
 import type Highcharts from 'highcharts/esm/highcharts';
@@ -11,22 +6,29 @@ import {
   ChartConstructorType,
   HighchartsChartComponent,
 } from 'highcharts-angular';
-import { InitialDateService } from '../services/initial-date.service';
-import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyTemperatureSummaryDto } from '../dto/dailyTemperatureSummaryDto';
-import { Observable, combineLatest, Subject } from 'rxjs';
+import { combineLatest } from 'rxjs';
+import { addDaysTo, DailyData, withSeriesData } from '../daily-data';
 
 @Component({
   selector: 'app-temperatures',
   templateUrl: './temperature.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [HighchartsChartComponent, DatePipe],
 })
-export class TemperaturesComponent implements OnInit, OnDestroy {
-  cancel$ = new Subject<void>();
+export class TemperaturesComponent {
+  private readonly temperatureSummaryService = inject(
+    TemperatureSummaryService,
+  );
+  // The shown day and the day before it.
+  readonly daily = new DailyData<DailyTemperatureSummaryDto[]>((date) =>
+    combineLatest([
+      this.temperatureSummaryService.get(date),
+      this.temperatureSummaryService.get(addDaysTo(date, -1)),
+    ]),
+  );
   chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
 
-  chartOptions: Highcharts.Options = {
+  private readonly baseOptions: Highcharts.Options = {
     title: { text: 'Temperatures of each sensor over the day' },
     chart: {
       zooming: {
@@ -146,7 +148,7 @@ export class TemperaturesComponent implements OnInit, OnDestroy {
     },
   }; // required
 
-  historyOptions: Highcharts.Options = {
+  private readonly historyBaseOptions: Highcharts.Options = {
     title: { text: 'Temperatures T4 and T5 compared to yesterday' },
     chart: {
       zooming: {
@@ -272,97 +274,52 @@ export class TemperaturesComponent implements OnInit, OnDestroy {
 
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
 
-  displayDate: Date = new Date();
+  // A new options object each time tells highcharts-angular 5 to redraw the chart.
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    const base = this.baseOptions;
+    if (!loaded) return base;
+    const value = loaded.value[0];
+    return {
+      ...base,
+      plotOptions: {
+        ...base.plotOptions,
+        spline: {
+          ...base.plotOptions.spline,
+          pointStart: Date.UTC(2019, 5, 19, 0, 0, 0),
+        },
+      },
+      series: withSeriesData(
+        base.series,
+        value.temps.slice(0, 7).map((t) => t.data),
+      ),
+    };
+  });
 
-  constructor(
-    private temperatureSummaryService: TemperatureSummaryService,
-    private initialDateService: InitialDateService,
-  ) {}
-
-  ngOnDestroy(): void {
-    this.cancel$.next();
-    this.cancel$.complete();
-  }
-
-  ngOnInit() {
-    this.initialDateService.today
-      .pipe(
-        take(1),
-        tap((s) => (this.displayDate = s)),
-        switchMap((s) => this.refresh$),
-      )
-      .subscribe();
-    this.initialDateService.refresh$
-      .pipe(switchMap(() => this.refresh$))
-      .subscribe();
-  }
-
-  get refresh$(): Observable<any> {
-    this.cancel$.next();
-    return this.getData().pipe(
-      takeUntil(this.cancel$),
-      tap((a) => this.applyData(a)),
-    );
-  }
-
-  refresh() {
-    this.refresh$.subscribe();
-  }
-
-  private getData(): Observable<DailyTemperatureSummaryDto[]> {
-    return combineLatest(
-      this.temperatureSummaryService.get(this.displayDate),
-      this.temperatureSummaryService.get(this.getDay(-1)),
-    );
-  }
-
-  private applyData(values: DailyTemperatureSummaryDto[]) {
-    const value = values[0];
-    const yesterday = values[1];
-    this.chartOptions.plotOptions.spline.pointStart = Date.UTC(
-      2019,
-      5,
-      19,
-      0,
-      0,
-      0,
-    );
-    this.chartOptions.series[0]['data'] = value.temps[0].data;
-    this.chartOptions.series[1]['data'] = value.temps[1].data;
-    this.chartOptions.series[2]['data'] = value.temps[2].data;
-    this.chartOptions.series[3]['data'] = value.temps[3].data;
-    this.chartOptions.series[4]['data'] = value.temps[4].data;
-    this.chartOptions.series[5]['data'] = value.temps[5].data;
-    this.chartOptions.series[6]['data'] = value.temps[6].data;
-
-    this.historyOptions.plotOptions.spline.pointStart = Date.UTC(2019, 5, 19);
-    this.historyOptions.series[0]['data'] = value.temps[3].data;
-    this.historyOptions.series[1]['data'] = value.temps[4].data;
-    this.historyOptions.series[2]['data'] = yesterday.temps[3].data;
-    this.historyOptions.series[3]['data'] = yesterday.temps[4].data;
-    this.historyOptions.series[4]['data'] = value.temps[5].data;
-    this.historyOptions.series[5]['data'] = value.temps[6].data;
-    this.historyOptions.series[6]['data'] = yesterday.temps[5].data;
-    this.historyOptions.series[7]['data'] = yesterday.temps[6].data;
-
-    // A new options object tells highcharts-angular 5 to redraw the chart.
-    this.chartOptions = { ...this.chartOptions };
-    this.historyOptions = { ...this.historyOptions };
-  }
-
-  getDay(addDays: number): Date {
-    var dte = new Date(this.displayDate.toUTCString());
-    dte.setDate(dte.getDate() + addDays);
-    return dte;
-  }
-
-  previousDay() {
-    this.displayDate = this.getDay(-1);
-    this.refresh();
-  }
-
-  nextDay() {
-    this.displayDate = this.getDay(+1);
-    this.refresh();
-  }
+  readonly historyOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    const base = this.historyBaseOptions;
+    if (!loaded) return base;
+    const [value, yesterday] = loaded.value;
+    return {
+      ...base,
+      plotOptions: {
+        ...base.plotOptions,
+        spline: {
+          ...base.plotOptions.spline,
+          pointStart: Date.UTC(2019, 5, 19),
+        },
+      },
+      series: withSeriesData(base.series, [
+        value.temps[3].data,
+        value.temps[4].data,
+        yesterday.temps[3].data,
+        yesterday.temps[4].data,
+        value.temps[5].data,
+        value.temps[6].data,
+        yesterday.temps[5].data,
+        yesterday.temps[6].data,
+      ]),
+    };
+  });
 }
