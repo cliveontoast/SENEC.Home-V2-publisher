@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { VoltageSummaryService } from '../services/voltageSummary.service';
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
+import { ChartConstructorType } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyVoltageSummaryDto } from '../dto/dailyVoltageSummaryDto';
@@ -8,12 +9,12 @@ import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-voltages',
-  templateUrl: './voltages.component.html'
+  templateUrl: './voltages.component.html',
+  standalone: false
 })
 export class VoltagesComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
-  Highcharts: typeof Highcharts = Highcharts; // required
-  chartConstructor: string = 'chart'; // optional string, defaults to 'chart'
+  chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
   chartOptions: Highcharts.Options = {
     title: { text: 'Voltages of each phase over the day' },
     chart: {
@@ -114,10 +115,7 @@ export class VoltagesComponent implements OnInit, OnDestroy {
       }
     }
   }; // required
-  chartCallback: Highcharts.ChartCallbackFunction = function (chart) {  }; // optional function, defaults to null
-  updateFlag: boolean = true; // optional boolean
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
-  runOutsideAngularFlag: boolean = false; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
 
@@ -162,7 +160,8 @@ export class VoltagesComponent implements OnInit, OnDestroy {
     this.chartOptions.series[0]['data'] = value.phases[0].data;
     this.chartOptions.series[1]['data'] = value.phases[1].data;
     this.chartOptions.series[2]['data'] = value.phases[2].data;
-    this.updateFlag = true;
+    // A new options object tells highcharts-angular 5 to redraw the chart.
+    this.chartOptions = { ...this.chartOptions };
   }
 
   getDay(addDays: number): Date {

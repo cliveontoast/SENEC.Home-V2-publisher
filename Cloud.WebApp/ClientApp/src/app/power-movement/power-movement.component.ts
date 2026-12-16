@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PowerMovementService } from '../services/power-movement.service';
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
+import { ChartConstructorType } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { PowerMovementDto } from '../dto/dailyPowerMovementDto';
@@ -9,12 +10,12 @@ import { Observable, Subject } from 'rxjs';
 @Component({
   selector: 'app-power-movement',
   templateUrl: './power-movement.component.html',
-  styleUrls: ['./power-movement.component.css']
+  styleUrls: ['./power-movement.component.css'],
+  standalone: false
 })
 export class PowerMovementComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
-  Highcharts: typeof Highcharts = Highcharts; // required
-  chartConstructor: string = 'chart'; // optional string, defaults to 'chart'
+  chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
 
   solarChartOptions: Highcharts.Options = {
     title: { text: 'Solar production' },
@@ -433,10 +434,7 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
   }; // required
 
 
-  chartCallback: Highcharts.ChartCallbackFunction = function (chart) {  }; // optional function, defaults to null
-  updateFlag: boolean = true; // optional boolean
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
-  runOutsideAngularFlag: boolean = false; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
 
@@ -493,7 +491,10 @@ export class PowerMovementComponent implements OnInit, OnDestroy {
     this.homeChartOptions.series[2]['data'] = value.fromGridToHome.data;
     this.homeChartOptions.series[3]['data'] = value.fromGridToBattery.data;
 
-    this.updateFlag = true;
+    // A new options object tells highcharts-angular 5 to redraw the chart.
+    this.solarChartOptions = { ...this.solarChartOptions };
+    this.batteryChartOptions = { ...this.batteryChartOptions };
+    this.homeChartOptions = { ...this.homeChartOptions };
   }
 
   getDay(addDays: number): Date {

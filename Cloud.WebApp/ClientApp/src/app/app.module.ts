@@ -8,7 +8,8 @@ import { AppComponent } from './app.component';
 import { NavMenuComponent } from './nav-menu/nav-menu.component';
 import { VoltagesComponent } from './voltages/voltages.component';
 import { VoltageSummaryService } from './services/voltageSummary.service';
-import { HighchartsChartModule } from 'highcharts-angular';
+import { HighchartsChartComponent, provideHighcharts } from 'highcharts-angular';
+import { highcharts10Look } from './highcharts-v10-look';
 import { EnergyComponent } from './energy/energy.component';
 import { EnergySummaryService } from './services/energySummary.service';
 import { HomeConsumptionComponent } from './home-consumption/home-consumption.component';
@@ -35,7 +36,7 @@ import { EquipmentStateService } from './services/equipment-state.service';
   imports: [
     BrowserModule,
     FormsModule,
-    HighchartsChartModule,
+    HighchartsChartComponent,
     RouterModule.forRoot([
       { path: 'consumption', component: HomeConsumptionComponent },
       { path: 'power', component: PowerMovementComponent },
@@ -51,6 +52,9 @@ import { EquipmentStateService } from './services/equipment-state.service';
     { provide: APP_ID, useValue: 'ng-cli-universal' },
     // Replaces the deprecated HttpClientModule (Angular 18).
     provideHttpClient(withInterceptorsFromDi()),
+    // highcharts-angular 5 loads Highcharts itself and applies these
+    // Highcharts 10 style defaults before the first chart is drawn.
+    provideHighcharts({ options: highcharts10Look }),
     VoltageSummaryService,
     HomeConsumptionService,
     EquipmentStateService,

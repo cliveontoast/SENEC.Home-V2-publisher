@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
+import { ChartConstructorType } from 'highcharts-angular';
 import { HomeConsumptionService } from '../services/home-consumption.service';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
@@ -8,12 +9,12 @@ import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-home-consumption',
-  templateUrl: './home-consumption.component.html'
+  templateUrl: './home-consumption.component.html',
+  standalone: false
 })
 export class HomeConsumptionComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
-  Highcharts: typeof Highcharts = Highcharts; // required
-  chartConstructor: string = 'chart'; // optional string, defaults to 'chart'
+  chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
   chartOptions: Highcharts.Options = {
     title: { text: 'Energy use by source' },
     chart: {
@@ -165,10 +166,7 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
       }
     }
   }; // required
-  chartCallback: Highcharts.ChartCallbackFunction = function (chart) {  }; // optional function, defaults to null
-  updateFlag: boolean = true; // optional boolean
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
-  runOutsideAngularFlag: boolean = false; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
   moneyPlans: MoneyPlanDto[];
@@ -224,7 +222,8 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
     this.chartOptions.series[5]['data'] = value.fromGrid.data;
     this.chartOptions.series[6]['data'] = value.toHome.data;
     this.moneyPlans = value.moneyPlans;
-    this.updateFlag = true;
+    // A new options object tells highcharts-angular 5 to redraw the chart.
+    this.chartOptions = { ...this.chartOptions };
   }
 
   getDay(addDays: number): Date {

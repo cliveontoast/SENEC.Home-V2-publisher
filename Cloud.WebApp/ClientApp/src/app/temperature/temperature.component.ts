@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TemperatureSummaryService } from '../services/temperatureSummary.service';
-import * as Highcharts from 'highcharts';
+import type Highcharts from 'highcharts/esm/highcharts';
+import { ChartConstructorType } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyTemperatureSummaryDto } from '../dto/dailyTemperatureSummaryDto';
@@ -8,12 +9,12 @@ import { Observable, combineLatest, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-temperatures',
-  templateUrl: './temperature.component.html'
+  templateUrl: './temperature.component.html',
+  standalone: false
 })
 export class TemperaturesComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
-  Highcharts: typeof Highcharts = Highcharts; // required
-  chartConstructor: string = 'chart'; // optional string, defaults to 'chart'
+  chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
 
   chartOptions: Highcharts.Options = {
     title: { text: 'Temperatures of each sensor over the day' },
@@ -255,10 +256,7 @@ export class TemperaturesComponent implements OnInit, OnDestroy {
   }; // required
 
 
-  chartCallback: Highcharts.ChartCallbackFunction = function (chart) {  }; // optional function, defaults to null
-  updateFlag: boolean = true; // optional boolean
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
-  runOutsideAngularFlag: boolean = false; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
 
@@ -323,7 +321,9 @@ export class TemperaturesComponent implements OnInit, OnDestroy {
     this.historyOptions.series[6]['data'] = yesterday.temps[5].data;
     this.historyOptions.series[7]['data'] = yesterday.temps[6].data;
 
-    this.updateFlag = true;
+    // A new options object tells highcharts-angular 5 to redraw the chart.
+    this.chartOptions = { ...this.chartOptions };
+    this.historyOptions = { ...this.historyOptions };
   }
 
   getDay(addDays: number): Date {
