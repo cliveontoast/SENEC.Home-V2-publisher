@@ -1,17 +1,29 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
+import {
+  ChartConstructorType,
+  HighchartsChartComponent,
+} from 'highcharts-angular';
 import { HomeConsumptionService } from '../services/home-consumption.service';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
-import { DailyHomeConsumptionDto, MoneyPlanDto } from '../dto/dailyHomeConsumptionDto';
+import {
+  DailyHomeConsumptionDto,
+  MoneyPlanDto,
+} from '../dto/dailyHomeConsumptionDto';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-home-consumption',
   templateUrl: './home-consumption.component.html',
-  imports: [HighchartsChartComponent, DatePipe, CurrencyPipe, PercentPipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HighchartsChartComponent, DatePipe, CurrencyPipe, PercentPipe],
 })
 export class HomeConsumptionComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
@@ -27,12 +39,12 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
     xAxis: {
       type: 'datetime',
       labels: {
-          overflow: 'justify'
-      }
+        overflow: 'justify',
+      },
     },
     yAxis: {
       title: {
-          text: 'Total watts'
+        text: 'Total watts',
       },
       plotBands: [
         {
@@ -40,47 +52,50 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
           to: 20000,
           color: 'rgba(255, 0, 0, 0.1)',
           label: {
-              text: 'Far too high',
-              style: {
-                  color: '#606060',
-                  fontSize: '12px'
-              }
-          }
-        }, {
+            text: 'Far too high',
+            style: {
+              color: '#606060',
+              fontSize: '12px',
+            },
+          },
+        },
+        {
           from: 3000,
           to: 6000,
           color: 'rgba(130, 130, 0, 0.1)',
           label: {
-              text: 'Too high',
-              style: {
-                  color: '#606060',
-                  fontSize: '12px'
-              }
-          }
-        }, {
+            text: 'Too high',
+            style: {
+              color: '#606060',
+              fontSize: '12px',
+            },
+          },
+        },
+        {
           from: 0,
           to: 3000,
           color: 'rgba(0, 0, 0, 0)',
           label: {
-              text: 'Good',
-              style: {
-                  color: '#606060',
-                  fontSize: '12px'
-              }
-          }
-        }, {
+            text: 'Good',
+            style: {
+              color: '#606060',
+              fontSize: '12px',
+            },
+          },
+        },
+        {
           from: -20000,
           to: 0,
           color: 'rgba(0, 170, 120, 0.1)',
           label: {
-              text: 'Too low',
-              style: {
-                  color: '#606060',
-                  fontSize: '12px'
-              }
-          }
-        }
-      ]
+            text: 'Too low',
+            style: {
+              color: '#606060',
+              fontSize: '12px',
+            },
+          },
+        },
+      ],
     },
     series: [
       {
@@ -88,21 +103,21 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
         color: '#DCE072',
         lineColor: 'black',
         lineWidth: 1,
-        name: 'Grid to battery'
+        name: 'Grid to battery',
       },
       {
         type: 'area',
         color: '#FFD145',
         lineColor: '#C4A136',
         lineWidth: 1,
-        name: 'Sun to battery'
+        name: 'Sun to battery',
       },
       {
         type: 'area',
         color: '#C2E0A1',
         lineColor: '#47A530',
         lineWidth: 1,
-        name: 'Sun to community'
+        name: 'Sun to community',
       },
       {
         type: 'area',
@@ -110,14 +125,14 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
         fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: '#60DAFF',
         lineWidth: 1,
-        name: 'Battery to home'
+        name: 'Battery to home',
       },
       {
         type: 'area',
         color: '#5DDD40',
         lineColor: '#47B72C',
         lineWidth: 1,
-        name: 'Sun to home'
+        name: 'Sun to home',
       },
       {
         type: 'area',
@@ -125,56 +140,57 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
         fillOpacity: 1, // Highcharts 10 drew named colours solid
         lineColor: 'black',
         lineWidth: 1,
-        name: 'From grid (fossil fuels)'
+        name: 'From grid (fossil fuels)',
       },
       {
         type: 'spline',
         color: 'red',
-        name: 'Consumption'
+        name: 'Consumption',
       },
     ],
     tooltip: {
       split: true,
-      valueSuffix: ' watts'
+      valueSuffix: ' watts',
     },
     plotOptions: {
       series: {
-          marker: {
-              radius: 0
-          },
+        marker: {
+          radius: 0,
+        },
       },
       spline: {
         lineWidth: 2,
         states: {
-            hover: {
-                lineWidth: 2
-            }
+          hover: {
+            lineWidth: 2,
+          },
         },
         marker: {
-            enabled: false
+          enabled: false,
         },
-        pointInterval: 3600000/12, // one hour / 12 = 5 min
+        pointInterval: 3600000 / 12, // one hour / 12 = 5 min
       },
       area: {
         stacking: 'normal',
         lineColor: '#666666',
         lineWidth: 0,
         marker: {
-            lineWidth: 4,
-            lineColor: '#666666'
+          lineWidth: 4,
+          lineColor: '#666666',
         },
-        pointInterval: 3600000/12, // one hour / 12 = 5 min
-      }
-    }
+        pointInterval: 3600000 / 12, // one hour / 12 = 5 min
+      },
+    },
   }; // required
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
 
   displayDate: Date = new Date();
   moneyPlans: MoneyPlanDto[];
 
-
-  constructor(private homeConsumptionService: HomeConsumptionService,
-    private initialDateService: InitialDateService) { }
+  constructor(
+    private homeConsumptionService: HomeConsumptionService,
+    private initialDateService: InitialDateService,
+  ) {}
 
   ngOnDestroy(): void {
     this.cancel$.next();
@@ -182,21 +198,23 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.initialDateService.today.pipe(
-      take(1),
-      tap(s => this.displayDate = s),
-      switchMap(s => this.refresh$)
-    ).subscribe();
-    this.initialDateService.refresh$.pipe(
-      switchMap(() => this.refresh$)
-    ).subscribe();
+    this.initialDateService.today
+      .pipe(
+        take(1),
+        tap((s) => (this.displayDate = s)),
+        switchMap((s) => this.refresh$),
+      )
+      .subscribe();
+    this.initialDateService.refresh$
+      .pipe(switchMap(() => this.refresh$))
+      .subscribe();
   }
 
   get refresh$(): Observable<any> {
     this.cancel$.next();
     return this.getData().pipe(
       takeUntil(this.cancel$),
-      tap(a => this.applyData(a))
+      tap((a) => this.applyData(a)),
     );
   }
 
@@ -207,13 +225,14 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
   private getData(): Observable<DailyHomeConsumptionDto> {
     return this.homeConsumptionService.get(this.displayDate);
   }
-  
+
   private applyData(value: DailyHomeConsumptionDto) {
     const date = Date.UTC(
       this.displayDate.getFullYear(),
       this.displayDate.getMonth(),
-      this.displayDate.getDate());
-    this.chartOptions.plotOptions.area.pointStart = date; 
+      this.displayDate.getDate(),
+    );
+    this.chartOptions.plotOptions.area.pointStart = date;
     this.chartOptions.plotOptions.spline.pointStart = date;
     this.chartOptions.series[0]['data'] = value.fromGridToBattery.data;
     this.chartOptions.series[1]['data'] = value.toBattery.data;
@@ -229,7 +248,7 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
 
   getDay(addDays: number): Date {
     var dte = new Date(this.displayDate.toUTCString());
-    dte.setDate(dte.getDate()+addDays);
+    dte.setDate(dte.getDate() + addDays);
     return dte;
   }
 

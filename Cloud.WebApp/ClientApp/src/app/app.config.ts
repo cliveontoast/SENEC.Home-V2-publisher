@@ -1,5 +1,9 @@
 import { APP_ID, ApplicationConfig } from '@angular/core';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+  withXhr,
+} from '@angular/common/http';
 import { provideRouter, Routes } from '@angular/router';
 import { provideHighcharts } from 'highcharts-angular';
 
@@ -25,7 +29,7 @@ const routes: Routes = [
   { path: 'voltages', component: VoltagesComponent },
   { path: 'temperature', component: TemperaturesComponent },
   { path: 'equipment', component: EquipmentStateComponent },
-  { path: '**', component: HomeConsumptionComponent }
+  { path: '**', component: HomeConsumptionComponent },
 ];
 
 // Replaces AppModule: the app is bootstrapped with bootstrapApplication in main.ts,
@@ -35,7 +39,7 @@ export const appConfig: ApplicationConfig = {
     // Replaces the deprecated BrowserModule.withServerTransition({ appId }) (Angular 16).
     { provide: APP_ID, useValue: 'ng-cli-universal' },
     // Replaces the deprecated HttpClientModule (Angular 18).
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideRouter(routes),
     // highcharts-angular 5 loads Highcharts itself and applies these
     // Highcharts 10 style defaults before the first chart is drawn.
@@ -47,5 +51,5 @@ export const appConfig: ApplicationConfig = {
     TemperatureSummaryService,
     InitialDateService,
     PowerMovementService,
-  ]
+  ],
 };

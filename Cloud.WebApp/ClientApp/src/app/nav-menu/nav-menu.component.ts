@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -6,7 +6,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-nav-menu',
   templateUrl: './nav-menu.component.html',
   styleUrls: ['./nav-menu.component.css'],
-  imports: [RouterLink, RouterLinkActive, NgClass]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [RouterLink, RouterLinkActive, NgClass],
 })
 export class NavMenuComponent {
   isExpanded = false;
