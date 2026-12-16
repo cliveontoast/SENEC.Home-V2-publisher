@@ -24,7 +24,7 @@ namespace Cloud.Test
 
         // Every source is a full day of readings. `usageFor` sets one source to a single
         // slot with usage; all others stay at zero.
-        private static HomeConsumptionDaily Day(string usageFor = null, decimal usage = 0m)
+        private static HomeConsumptionDaily Day(string? usageFor = null, decimal usage = 0m)
         {
             (TimeSpan, decimal?)[] For(string name) =>
                 name == usageFor ? FullDay(slotWithUsage: 100, usage: usage) : FullDay();

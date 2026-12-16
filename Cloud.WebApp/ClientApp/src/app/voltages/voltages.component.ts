@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { VoltageSummaryService } from '../services/voltageSummary.service';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType } from 'highcharts-angular';
+import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyVoltageSummaryDto } from '../dto/dailyVoltageSummaryDto';
@@ -10,7 +11,7 @@ import { Observable, Subject } from 'rxjs';
 @Component({
   selector: 'app-voltages',
   templateUrl: './voltages.component.html',
-  standalone: false
+  imports: [HighchartsChartComponent, DatePipe]
 })
 export class VoltagesComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();

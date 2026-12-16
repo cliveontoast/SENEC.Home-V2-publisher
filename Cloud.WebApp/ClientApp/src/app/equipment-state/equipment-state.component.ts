@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType } from 'highcharts-angular';
+import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
 import { TemperatureSummaryService } from '../services/temperatureSummary.service';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
@@ -12,7 +13,7 @@ import { EquipmentStateService } from '../services/equipment-state.service';
   selector: 'app-equipment-state',
   templateUrl: './equipment-state.component.html',
   styleUrls: ['./equipment-state.component.css'],
-  standalone: false
+  imports: [HighchartsChartComponent, DatePipe]
 })
 export class EquipmentStateComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();

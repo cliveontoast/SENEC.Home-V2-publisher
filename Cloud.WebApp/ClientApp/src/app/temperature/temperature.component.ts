@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { TemperatureSummaryService } from '../services/temperatureSummary.service';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType } from 'highcharts-angular';
+import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { DailyTemperatureSummaryDto } from '../dto/dailyTemperatureSummaryDto';
@@ -10,7 +11,7 @@ import { Observable, combineLatest, Subject } from 'rxjs';
 @Component({
   selector: 'app-temperatures',
   templateUrl: './temperature.component.html',
-  standalone: false
+  imports: [HighchartsChartComponent, DatePipe]
 })
 export class TemperaturesComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();

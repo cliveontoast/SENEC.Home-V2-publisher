@@ -13,8 +13,8 @@ describe('CounterComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [VoltagesComponent],
       imports: [
+        VoltagesComponent,
         FormsModule
       ],
       providers: [
