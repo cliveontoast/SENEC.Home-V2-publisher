@@ -1,13 +1,11 @@
-import { BrowserModule } from '@angular/platform-browser';
-import { APP_ID, NgModule } from '@angular/core';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { APP_ID, ApplicationConfig } from '@angular/core';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideRouter, Routes } from '@angular/router';
+import { provideHighcharts } from 'highcharts-angular';
 
-import { AppComponent } from './app.component';
+import { highcharts10Look } from './highcharts-v10-look';
 import { VoltagesComponent } from './voltages/voltages.component';
 import { VoltageSummaryService } from './services/voltageSummary.service';
-import { provideHighcharts } from 'highcharts-angular';
-import { highcharts10Look } from './highcharts-v10-look';
 import { EnergyComponent } from './energy/energy.component';
 import { EnergySummaryService } from './services/energySummary.service';
 import { HomeConsumptionComponent } from './home-consumption/home-consumption.component';
@@ -20,26 +18,25 @@ import { TemperatureSummaryService } from './services/temperatureSummary.service
 import { EquipmentStateComponent } from './equipment-state/equipment-state.component';
 import { EquipmentStateService } from './services/equipment-state.service';
 
-@NgModule({
-  imports: [
-    BrowserModule,
-    // Every component is standalone and imports what its template uses.
-    AppComponent,
-    RouterModule.forRoot([
-      { path: 'consumption', component: HomeConsumptionComponent },
-      { path: 'power', component: PowerMovementComponent },
-      { path: 'battery', component: EnergyComponent },
-      { path: 'voltages', component: VoltagesComponent },
-      { path: 'temperature', component: TemperaturesComponent },
-      { path: 'equipment', component: EquipmentStateComponent },
-      { path: '**', component: HomeConsumptionComponent }
-], {})
-  ],
+const routes: Routes = [
+  { path: 'consumption', component: HomeConsumptionComponent },
+  { path: 'power', component: PowerMovementComponent },
+  { path: 'battery', component: EnergyComponent },
+  { path: 'voltages', component: VoltagesComponent },
+  { path: 'temperature', component: TemperaturesComponent },
+  { path: 'equipment', component: EquipmentStateComponent },
+  { path: '**', component: HomeConsumptionComponent }
+];
+
+// Replaces AppModule: the app is bootstrapped with bootstrapApplication in main.ts,
+// because a standalone AppComponent cannot be an NgModule's bootstrap component.
+export const appConfig: ApplicationConfig = {
   providers: [
     // Replaces the deprecated BrowserModule.withServerTransition({ appId }) (Angular 16).
     { provide: APP_ID, useValue: 'ng-cli-universal' },
     // Replaces the deprecated HttpClientModule (Angular 18).
     provideHttpClient(withInterceptorsFromDi()),
+    provideRouter(routes),
     // highcharts-angular 5 loads Highcharts itself and applies these
     // Highcharts 10 style defaults before the first chart is drawn.
     provideHighcharts({ options: highcharts10Look }),
@@ -50,7 +47,5 @@ import { EquipmentStateService } from './services/equipment-state.service';
     TemperatureSummaryService,
     InitialDateService,
     PowerMovementService,
-  ],
-  bootstrap: [AppComponent]
-})
-export class AppModule { }
+  ]
+};
