@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { NavMenuComponent } from './nav-menu/nav-menu.component';
@@ -9,16 +9,16 @@ import { PublishersDto } from './dto/publishersDto';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  imports: [NavMenuComponent, RouterOutlet, AsyncPipe, DatePipe]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [NavMenuComponent, RouterOutlet, AsyncPipe, DatePipe],
 })
 export class AppComponent {
   title = 'app';
   publishers$: Observable<PublishersDto>;
 
-  constructor(private publishersService: PublishersService){
-  }
+  constructor(private publishersService: PublishersService) {}
 
-  ngOnInit(){
+  ngOnInit() {
     this.publishers$ = this.publishersService.publishers;
   }
 }

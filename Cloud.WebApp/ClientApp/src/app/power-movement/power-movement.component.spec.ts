@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { PowerMovementComponent } from './power-movement.component';
@@ -16,15 +16,14 @@ describe('PowerMovementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PowerMovementComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: 'BASE_URL', useValue: 'baseUrl/' },
         PowerMovementService,
         InitialDateService,
         provideHighcharts({ options: highcharts10Look }),
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {

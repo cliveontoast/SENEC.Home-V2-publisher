@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { VoltagesComponent } from './voltages.component';
@@ -17,15 +17,14 @@ describe('VoltagesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [VoltagesComponent, FormsModule],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: 'BASE_URL', useValue: 'baseUrl/' },
         VoltageSummaryService,
         InitialDateService,
         provideHighcharts({ options: highcharts10Look }),
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
