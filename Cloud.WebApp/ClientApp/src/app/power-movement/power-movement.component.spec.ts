@@ -8,7 +8,7 @@ describe('PowerMovementComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PowerMovementComponent ]
+      imports: [PowerMovementComponent],
     })
     .compileComponents();
   });

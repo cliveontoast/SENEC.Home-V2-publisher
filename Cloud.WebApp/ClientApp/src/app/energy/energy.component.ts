@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { EnergySummaryService } from '../services/energySummary.service';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType } from 'highcharts-angular';
+import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
@@ -11,7 +12,7 @@ import { DailyEnergySummaryDto } from '../dto/dailyEnergySummaryDto';
   selector: 'app-energy',
   templateUrl: './energy.component.html',
   styleUrls: ['./energy.component.css'],
-  standalone: false
+  imports: [HighchartsChartComponent, DatePipe]
 })
 export class EnergyComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();

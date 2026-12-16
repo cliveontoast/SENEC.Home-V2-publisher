@@ -1,14 +1,12 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { APP_ID, NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 
 import { AppComponent } from './app.component';
-import { NavMenuComponent } from './nav-menu/nav-menu.component';
 import { VoltagesComponent } from './voltages/voltages.component';
 import { VoltageSummaryService } from './services/voltageSummary.service';
-import { HighchartsChartComponent, provideHighcharts } from 'highcharts-angular';
+import { provideHighcharts } from 'highcharts-angular';
 import { highcharts10Look } from './highcharts-v10-look';
 import { EnergyComponent } from './energy/energy.component';
 import { EnergySummaryService } from './services/energySummary.service';
@@ -23,20 +21,10 @@ import { EquipmentStateComponent } from './equipment-state/equipment-state.compo
 import { EquipmentStateService } from './services/equipment-state.service';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    NavMenuComponent,
-    EnergyComponent,
-    HomeConsumptionComponent,
-    PowerMovementComponent,
-    TemperaturesComponent,
-    EquipmentStateComponent,
-    VoltagesComponent
-  ],
   imports: [
     BrowserModule,
-    FormsModule,
-    HighchartsChartComponent,
+    // Every component is standalone and imports what its template uses.
+    AppComponent,
     RouterModule.forRoot([
       { path: 'consumption', component: HomeConsumptionComponent },
       { path: 'power', component: PowerMovementComponent },

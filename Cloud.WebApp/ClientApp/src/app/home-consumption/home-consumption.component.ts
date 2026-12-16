@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import type Highcharts from 'highcharts/esm/highcharts';
-import { ChartConstructorType } from 'highcharts-angular';
+import { ChartConstructorType, HighchartsChartComponent } from 'highcharts-angular';
 import { HomeConsumptionService } from '../services/home-consumption.service';
 import { InitialDateService } from '../services/initial-date.service';
 import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
@@ -10,7 +11,7 @@ import { Observable, Subject } from 'rxjs';
 @Component({
   selector: 'app-home-consumption',
   templateUrl: './home-consumption.component.html',
-  standalone: false
+  imports: [HighchartsChartComponent, DatePipe, CurrencyPipe, PercentPipe]
 })
 export class HomeConsumptionComponent implements OnInit, OnDestroy {
   cancel$ = new Subject<void>();
