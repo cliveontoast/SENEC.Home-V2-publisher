@@ -1,9 +1,4 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import type Highcharts from 'highcharts/esm/highcharts';
 import {
@@ -11,24 +6,24 @@ import {
   HighchartsChartComponent,
 } from 'highcharts-angular';
 import { HomeConsumptionService } from '../services/home-consumption.service';
-import { InitialDateService } from '../services/initial-date.service';
-import { take, tap, switchMap, takeUntil } from 'rxjs/operators';
 import {
   DailyHomeConsumptionDto,
   MoneyPlanDto,
 } from '../dto/dailyHomeConsumptionDto';
-import { Observable, Subject } from 'rxjs';
+import { DailyData, withSeriesData } from '../daily-data';
 
 @Component({
   selector: 'app-home-consumption',
   templateUrl: './home-consumption.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [HighchartsChartComponent, DatePipe, CurrencyPipe, PercentPipe],
 })
-export class HomeConsumptionComponent implements OnInit, OnDestroy {
-  cancel$ = new Subject<void>();
+export class HomeConsumptionComponent {
+  private readonly homeConsumptionService = inject(HomeConsumptionService);
+  readonly daily = new DailyData<DailyHomeConsumptionDto>((date) =>
+    this.homeConsumptionService.get(date),
+  );
   chartConstructor: ChartConstructorType = 'chart'; // optional string, defaults to 'chart'
-  chartOptions: Highcharts.Options = {
+  private readonly baseOptions: Highcharts.Options = {
     title: { text: 'Energy use by source' },
     chart: {
       // type: 'area',
@@ -184,81 +179,37 @@ export class HomeConsumptionComponent implements OnInit, OnDestroy {
   }; // required
   oneToOneFlag: boolean = true; // optional boolean, defaults to false
 
-  displayDate: Date = new Date();
-  moneyPlans: MoneyPlanDto[];
+  readonly moneyPlans = computed<MoneyPlanDto[] | undefined>(
+    () => this.daily.loaded()?.value.moneyPlans,
+  );
 
-  constructor(
-    private homeConsumptionService: HomeConsumptionService,
-    private initialDateService: InitialDateService,
-  ) {}
-
-  ngOnDestroy(): void {
-    this.cancel$.next();
-    this.cancel$.complete();
-  }
-
-  ngOnInit() {
-    this.initialDateService.today
-      .pipe(
-        take(1),
-        tap((s) => (this.displayDate = s)),
-        switchMap((s) => this.refresh$),
-      )
-      .subscribe();
-    this.initialDateService.refresh$
-      .pipe(switchMap(() => this.refresh$))
-      .subscribe();
-  }
-
-  get refresh$(): Observable<any> {
-    this.cancel$.next();
-    return this.getData().pipe(
-      takeUntil(this.cancel$),
-      tap((a) => this.applyData(a)),
-    );
-  }
-
-  refresh() {
-    this.refresh$.subscribe();
-  }
-
-  private getData(): Observable<DailyHomeConsumptionDto> {
-    return this.homeConsumptionService.get(this.displayDate);
-  }
-
-  private applyData(value: DailyHomeConsumptionDto) {
+  // A new options object each time tells highcharts-angular 5 to redraw the chart.
+  readonly chartOptions = computed<Highcharts.Options>(() => {
+    const loaded = this.daily.loaded();
+    if (!loaded) return this.baseOptions;
+    const value = loaded.value;
+    const base = this.baseOptions;
     const date = Date.UTC(
-      this.displayDate.getFullYear(),
-      this.displayDate.getMonth(),
-      this.displayDate.getDate(),
+      loaded.date.getFullYear(),
+      loaded.date.getMonth(),
+      loaded.date.getDate(),
     );
-    this.chartOptions.plotOptions.area.pointStart = date;
-    this.chartOptions.plotOptions.spline.pointStart = date;
-    this.chartOptions.series[0]['data'] = value.fromGridToBattery.data;
-    this.chartOptions.series[1]['data'] = value.toBattery.data;
-    this.chartOptions.series[2]['data'] = value.toCommunity.data;
-    this.chartOptions.series[3]['data'] = value.fromBattery.data;
-    this.chartOptions.series[4]['data'] = value.fromSolar.data;
-    this.chartOptions.series[5]['data'] = value.fromGrid.data;
-    this.chartOptions.series[6]['data'] = value.toHome.data;
-    this.moneyPlans = value.moneyPlans;
-    // A new options object tells highcharts-angular 5 to redraw the chart.
-    this.chartOptions = { ...this.chartOptions };
-  }
-
-  getDay(addDays: number): Date {
-    var dte = new Date(this.displayDate.toUTCString());
-    dte.setDate(dte.getDate() + addDays);
-    return dte;
-  }
-
-  previousDay() {
-    this.displayDate = this.getDay(-1);
-    this.refresh();
-  }
-
-  nextDay() {
-    this.displayDate = this.getDay(+1);
-    this.refresh();
-  }
+    return {
+      ...base,
+      plotOptions: {
+        ...base.plotOptions,
+        area: { ...base.plotOptions.area, pointStart: date },
+        spline: { ...base.plotOptions.spline, pointStart: date },
+      },
+      series: withSeriesData(base.series, [
+        value.fromGridToBattery.data,
+        value.toBattery.data,
+        value.toCommunity.data,
+        value.fromBattery.data,
+        value.fromSolar.data,
+        value.fromGrid.data,
+        value.toHome.data,
+      ]),
+    };
+  });
 }

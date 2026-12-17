@@ -3,7 +3,7 @@
   <div class="container">
     <router-outlet></router-outlet>
   </div>
-  @if (publishers$ | async; as publishersDto) {
+  @if (publishers(); as publishersDto) {
     <div class="container">
       Publishers: {{publishersDto.publishers.length}}
       @for (publisher of publishersDto.publishers; track publisher.name) {

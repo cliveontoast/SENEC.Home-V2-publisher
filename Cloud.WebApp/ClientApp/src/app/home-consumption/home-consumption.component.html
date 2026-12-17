@@ -5,15 +5,15 @@
     <tr style="font-weight: bolder;">Savings ratio</tr>
     <tr style="font-weight: bolder;">Savings cash</tr>
   </td>
-  @for (plan of moneyPlans; track plan.name) {
+  @for (plan of moneyPlans(); track plan.name) {
     <td style="padding-left: 1rem;" >
       <tr style="font-weight: bolder;">{{plan.name}}</tr>
       <tr>{{plan.cost | currency}}</tr>
-      <tr>@if (plan != moneyPlans[0]) {<span>
-        {{(1 - (plan.cost / moneyPlans[0].cost) | percent)}}
+      <tr>@if (plan != moneyPlans()[0]) {<span>
+        {{(1 - (plan.cost / moneyPlans()[0].cost) | percent)}}
       </span>}</tr>
-      <tr>@if (plan != moneyPlans[0]) {<span>
-        {{ moneyPlans[0].cost - plan.cost | currency}}
+      <tr>@if (plan != moneyPlans()[0]) {<span>
+        {{ moneyPlans()[0].cost - plan.cost | currency}}
       </span>}</tr>
     </td>
   }
@@ -35,7 +35,7 @@
     <highcharts-chart 
   
       [constructorType]="chartConstructor"
-      [options]="chartOptions"
+      [options]="chartOptions()"
   
       [oneToOne]="oneToOneFlag"
       style="width: 100%; height: 800px; display: block;"
@@ -44,9 +44,9 @@
       Non-Commercial License
     </span>
     <div style="text-align: center;">
-      <a (click)="previousDay()">Previous </a>&nbsp;
-      <span style="font-weight: bold">{{ displayDate | date : 'fullDate'}}</span>&nbsp;
-      <a (click)="nextDay()"> Next</a>
-      <a (click)="refresh()"> Refresh</a>
+      <a (click)="daily.previousDay()">Previous </a>&nbsp;
+      <span style="font-weight: bold">{{ daily.displayDate() | date : 'fullDate'}}</span>&nbsp;
+      <a (click)="daily.nextDay()"> Next</a>
+      <a (click)="daily.refresh()"> Refresh</a>
     </div>
   </div>
