@@ -17,6 +17,8 @@ namespace Cloud.Test
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", false)
+                // Cosmos DB settings for the Integration tests; absent in CI, which skips them.
+                .AddUserSecrets<Startup>(optional: true)
                 .Build();
 
             IServiceCollection services = new ServiceCollection();
