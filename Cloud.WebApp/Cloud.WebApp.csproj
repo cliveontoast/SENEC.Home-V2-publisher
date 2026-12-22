@@ -30,20 +30,40 @@
     <ProjectReference Include="..\Cloud.Domain\Cloud.Domain.csproj" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- The Node.js that builds the Angular app. Angular 22 needs 22.22+ or 24.15+.
+         With nvm-windows, this version is used for the npm steps below even when
+         another one is your nvm default. Override with -p:SpaNodeVersion=x.y.z.
+         Without nvm (or that version), whatever node is on PATH is used. -->
+    <SpaNodeVersion>24.24.0</SpaNodeVersion>
+    <SpaNvmRoot Condition="'$(NVM_SYMLINK)' != ''">$([System.IO.Path]::GetDirectoryName($(NVM_SYMLINK)))</SpaNvmRoot>
+    <SpaNodeDir Condition="'$(SpaNvmRoot)' != '' And Exists('$(SpaNvmRoot)\v$(SpaNodeVersion)\node.exe')">$(SpaNvmRoot)\v$(SpaNodeVersion)</SpaNodeDir>
+    <SpaNodeDir Condition="'$(SpaNodeDir)' == '' And '$(NVM_HOME)' != '' And Exists('$(NVM_HOME)\v$(SpaNodeVersion)\node.exe')">$(NVM_HOME)\v$(SpaNodeVersion)</SpaNodeDir>
+    <!-- Prefix for Exec commands: puts that Node first on PATH for the one command. -->
+    <SpaNodeCmd Condition="'$(SpaNodeDir)' != ''">set "PATH=$(SpaNodeDir)%3B%25PATH%25" &amp;&amp; </SpaNodeCmd>
+  </PropertyGroup>
+
   <Target Name="DebugEnsureNodeEnv" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(SpaRoot)node_modules') ">
     <!-- Ensure Node.js is installed -->
-    <Exec Command="node --version" ContinueOnError="true">
+    <Exec Command="$(SpaNodeCmd)node --version" ContinueOnError="true">
       <Output TaskParameter="ExitCode" PropertyName="ErrorCode" />
     </Exec>
     <Error Condition="'$(ErrorCode)' != '0'" Text="Node.js is required to build and run this project. To continue, please install Node.js from https://nodejs.org/, and then restart your command prompt or IDE." />
     <Message Importance="high" Text="Restoring dependencies using 'npm'. This may take several minutes..." />
-    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="$(SpaNodeCmd)npm install" />
   </Target>
 
   <Target Name="PublishRunWebpack" AfterTargets="ComputeFilesToPublish">
-    <!-- As part of publishing, ensure the JS resources are freshly built in production mode -->
-    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
-    <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build -- --configuration production" />
+    <!-- Angular 22 needs Node 22.22+ or 24.15+. Fail with a clear message instead of a bare "Build failed". -->
+    <Exec Command="$(SpaNodeCmd)node -e &quot;const [a,b]=process.versions.node.split('.').map(Number);process.exit(a&gt;=26||(a===24&amp;&amp;b&gt;=15)||(a===22&amp;&amp;b&gt;=22)?0:1)&quot;" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="NodeVersionCheck" />
+    </Exec>
+    <Error Condition="'$(NodeVersionCheck)' != '0'" Text="Publishing builds the Angular app, which needs Node.js 22.22+ or 24.15+. Install it with 'nvm install $(SpaNodeVersion)', or put a suitable node on PATH and restart Visual Studio." />
+    <!-- As part of publishing, ensure the JS resources are freshly built in production mode.
+         The no-save flag keeps npm from rewriting package-lock.json. (npm ci would be stricter, but it
+         deletes node_modules first, which hangs when Visual Studio or ng serve holds files there.) -->
+    <Exec WorkingDirectory="$(SpaRoot)" Command="$(SpaNodeCmd)npm install --no-save" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="$(SpaNodeCmd)npm run build -- --configuration production" />
 
     <!-- Include the newly-built files in the publish output -->
     <ItemGroup>
