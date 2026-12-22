@@ -10,6 +10,8 @@
     <PackageReference Include="Autofac" Version="6.4.0" />
     <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.8.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="6.0.0" />
+    <!-- Microsoft.Azure.Cosmos 3.8.0 brings in 4.5.0, which has GHSA-p9wx-v264-q34p; 4.5.3 is the patched release. -->
+    <PackageReference Include="System.ServiceModel.Primitives" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup>
