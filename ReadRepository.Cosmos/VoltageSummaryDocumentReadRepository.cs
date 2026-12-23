@@ -37,7 +37,7 @@ namespace ReadRepository.Cosmos
 
         private static async Task<VoltageSummaryReadModel[]> ToReadModel(Microsoft.Azure.Cosmos.FeedIterator<VoltageSummary> iterator)
         {
-            var results = await iterator.ReadNextAsync();
+            var results = await iterator.ReadAllPagesAsync();
             var response = results.Select(a => new VoltageSummaryReadModel(
                 intervalEndExcluded: a.IntervalEndExcluded,
                 intervalStartIncluded: a.IntervalStartIncluded,

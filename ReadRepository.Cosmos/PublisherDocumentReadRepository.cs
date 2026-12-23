@@ -33,7 +33,7 @@ namespace ReadRepository.Cosmos
             // where 1 = 1
             // and startswith(c.Partition, 'PU')
 
-            var results = await iterator.ReadNextAsync(cancellationToken);
+            var results = await iterator.ReadAllPagesAsync(cancellationToken);
             return ToReadModel(results);
         }
 

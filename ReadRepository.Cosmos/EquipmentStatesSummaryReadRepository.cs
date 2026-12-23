@@ -29,7 +29,7 @@ namespace ReadRepository.Cosmos
             var partitionTxt = PartitionText.EQ_;
             var queryable = _readContext.GetQueryable<EquipmentStatesSummaryEntity>();
             var iterator = queryable.Where(p => p.Partition == partitionTxt + key).ToFeedIterator();
-            var result = await iterator.ReadNextAsync();
+            var result = await iterator.ReadAllPagesAsync();
             var response = ToReadModel(result);
             return response.FirstOrDefault();
         }
@@ -43,7 +43,7 @@ namespace ReadRepository.Cosmos
             // where 1 = 1
             // and startswith(c.Partition, 'EQ_2020-12-14')
 
-            var results = await iterator.ReadNextAsync();
+            var results = await iterator.ReadAllPagesAsync();
             return ToReadModel(results);
         }
 
