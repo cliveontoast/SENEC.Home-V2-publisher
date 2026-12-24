@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { PowerMovementComponent } from './power-movement.component';
@@ -16,7 +16,7 @@ describe('PowerMovementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PowerMovementComponent],
       providers: [
-        provideHttpClient(withXhr()),
+        provideHttpClient(),
         provideHttpClientTesting(),
         { provide: 'BASE_URL', useValue: 'baseUrl/' },
         PowerMovementService,

@@ -1,9 +1,5 @@
 import { APP_ID, ApplicationConfig } from '@angular/core';
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-  withXhr,
-} from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Routes } from '@angular/router';
 import { provideHighcharts } from 'highcharts-angular';
 
@@ -39,7 +35,7 @@ export const appConfig: ApplicationConfig = {
     // Replaces the deprecated BrowserModule.withServerTransition({ appId }) (Angular 16).
     { provide: APP_ID, useValue: 'ng-cli-universal' },
     // Replaces the deprecated HttpClientModule (Angular 18).
-    provideHttpClient(withXhr(), withInterceptorsFromDi()),
+    provideHttpClient(),
     provideRouter(routes),
     // highcharts-angular 5 loads Highcharts itself and applies these
     // Highcharts 10 style defaults before the first chart is drawn.

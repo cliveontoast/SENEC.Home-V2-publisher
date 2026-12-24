@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { EnergyComponent } from './energy.component';
@@ -16,7 +16,7 @@ describe('EnergyComponent', () => {
     await TestBed.configureTestingModule({
       imports: [EnergyComponent],
       providers: [
-        provideHttpClient(withXhr()),
+        provideHttpClient(),
         provideHttpClientTesting(),
         { provide: 'BASE_URL', useValue: 'baseUrl/' },
         EnergySummaryService,

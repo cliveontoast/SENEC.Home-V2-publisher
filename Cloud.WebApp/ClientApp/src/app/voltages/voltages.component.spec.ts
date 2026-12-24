@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { VoltagesComponent } from './voltages.component';
@@ -17,7 +17,7 @@ describe('VoltagesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [VoltagesComponent, FormsModule],
       providers: [
-        provideHttpClient(withXhr()),
+        provideHttpClient(),
         provideHttpClientTesting(),
         { provide: 'BASE_URL', useValue: 'baseUrl/' },
         VoltageSummaryService,
