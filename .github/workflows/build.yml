@@ -27,7 +27,7 @@ jobs:
         run: dotnet test Cloud.Test/Cloud.Test.csproj --no-restore --filter "TestCategory!=Integration"
 
   angular-tests:
-    # Runs the Angular unit specs headless (karma + ChromeHeadless).
+    # Runs the Angular unit specs with Vitest, in jsdom (no browser needed).
     runs-on: windows-latest
     defaults:
       run:
@@ -40,7 +40,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Test
-        run: npx ng test --watch=false --browsers=ChromeHeadless
+        run: npx ng test --watch=false
 
   # Not yet in CI, and deliberately left out for now:
   # - LocalPublisher.Framework (.NET Framework 4.7.2) needs MSBuild and NuGet
