@@ -33,7 +33,7 @@ namespace ReadRepository.Cosmos
             var partitionTxt = PartitionText.MV_;
             var queryable = _readContext.GetQueryable<IntervalOfMomentsEntity<VoltageMomentEntity>>();
             var iterator = queryable.Where(p => p.Partition == partitionTxt + key).ToFeedIterator();
-            var result = await iterator.ReadNextAsync();
+            var result = await iterator.ReadAllPagesAsync();
             var response = ToReadModel(result);
             var readModel = response.FirstOrDefault();
             var item = readModel?.IntervalStartIncluded == date
@@ -54,7 +54,7 @@ namespace ReadRepository.Cosmos
             // where 1 = 1
             // and startswith(c.Partition, 'MV_Sunday')
 
-            var results = await iterator.ReadNextAsync();
+            var results = await iterator.ReadAllPagesAsync();
             return ToReadModel(results);
         }
 
